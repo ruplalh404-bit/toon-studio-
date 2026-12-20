@@ -1,0 +1,20 @@
+name: my_toon_studio
+description: My Toon Studio cartoon animation app.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '^3.5.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  
