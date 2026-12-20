@@ -24,13 +24,13 @@ jobs:
       - name: Generate fresh Android project
         run: flutter create --platforms=android --project-name my_toon_studio .
 
-      - name: Ensure SDK 35 & Build-Tools 34.0.0
+      - name: Ensure SDK 34 & Build-Tools 34.0.0
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name "sdkmanager" 2>/dev/null | head -n 1)
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
-            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;34.0.0" || true
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0"
           fi
 
       - name: Patch Kotlin & compileSdk
@@ -46,12 +46,12 @@ jobs:
                   txt = re.sub(r"(ext\.kotlin_version\s*=\s*['\"])[0-9.]+", r'\g<1>1.9.24', txt)
                   p.write_text(txt, encoding='utf-8')
 
-          app_gradle = Path('android/app/build.gradle')
-          if app_gradle.exists():
-              txt = app_gradle.read_text(encoding='utf-8', errors='ignore')
-              txt = re.sub(r'compileSdk\s*=?\s*.*', 'compileSdk = 35', txt)
-              txt = re.sub(r'targetSdk\s*=?\s*.*', 'targetSdk = 35', txt)
-              app_gradle.write_text(txt, encoding='utf-8')
+          for gradle_file in (Path('android/app/build.gradle'), Path('android/app/build.gradle.kts')):
+              if gradle_file.exists():
+                  txt = gradle_file.read_text(encoding='utf-8', errors='ignore')
+                  txt = re.sub(r'compileSdk\s*=?\s*.*', 'compileSdk = 34', txt)
+                  txt = re.sub(r'targetSdk\s*=?\s*.*', 'targetSdk = 34', txt)
+                  gradle_file.write_text(txt, encoding='utf-8')
           EOF
 
       - run: flutter pub get
